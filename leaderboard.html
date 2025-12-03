@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Лидерборд — прототип</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont,
+        "SF Pro Text", "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: #f5f6fb;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 420px;
+      background: #f5f6fb;
+      position: relative;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ЭКРАНЫ */
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      padding-bottom: 64px;
+      background: #f5f6fb;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(20px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .screen.no-tabbar {
+      padding-bottom: 0;
+    }
+
+    .screen.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0);
+      z-index: 2;
+    }
+
+    .header {
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-center {
+      justify-content: center;
+    }
+
+    .header-chip {
+      background: #ff4d4d;
+      color: #fff;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .header-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .simple-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px;
+      background: #ffffff;
+    }
+
+    .back-btn {
+      border: none;
+      background: none;
+      font-size: 22px;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .simple-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .content {
+      padding: 0 16px 18px;
+    }
+
+    /* КАРТОЧКИ */
+
+    .card {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      margin-bottom: 10px;
+    }
+
+    .card-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-label {
+      font-size: 12px;
+      color: #6f7488;
+      margin-bottom: 4px;
+    }
+
+    .card-value {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .card-tag {
+      font-size: 11px;
+      background: #f0f1f7;
+      padding: 4px 8px;
+      border-radius: 999px;
+      margin-top: 6px;
+      display: inline-block;
+      color: #6f7488;
+    }
+
+    .card-cta {
+      font-size: 14px;
+      color: #000;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #d6d9e6, #b5bad2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: #26293a;
+    }
+
+    .search-row {
+      margin: 10px 0 14px;
+    }
+
+    .search-box {
+      background: #ffffff;
+      border-radius: 999px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: #6f7488;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+    }
+
+    .search-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid #c1c4d2;
+      position: relative;
+    }
+
+    .search-icon::after {
+      content: "";
+      position: absolute;
+      width: 8px;
+      height: 2px;
+      background: #c1c4d2;
+      right: -4px;
+      bottom: -1px;
+      transform: rotate(45deg);
+      border-radius: 2px;
+    }
+
+    .h-scroll {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+    }
+
+    .h-card {
+      min-width: 190px;
+      border-radius: 18px;
+
+padding: 12px 10px;
+      color: #111;
+      font-size: 13px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .h-card::after {
+      content: "";
+      position: absolute;
+      width: 90px;
+      height: 90px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.35);
+      right: -10px;
+      bottom: -10px;
+    }
+
+    .h-card-red {
+      background: linear-gradient(135deg, #ff7575, #ffb0a2);
+    }
+
+    .h-card-blue {
+      background: linear-gradient(135deg, #6ac9ff, #8be3ff);
+    }
+
+    .h-card-text {
+      margin-top: 6px;
+      max-width: 150px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 8px 0 8px;
+    }
+
+    /* ЛИДЕРБОРД КАРТОЧКА */
+
+    .leader-card {
+      background: linear-gradient(135deg, #ff8f9d, #ffb5c3);
+      border-radius: 18px;
+      padding: 14px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .leader-card-main {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .leader-card-sub {
+      font-size: 13px;
+    }
+
+    .leader-graphic {
+      width: 70px;
+      height: 46px;
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .leader-bar {
+      flex: 1;
+      border-radius: 12px 12px 4px 4px;
+      background: linear-gradient(180deg, #b0deff, #5f9bff);
+      animation: float 2.4s ease-in-out infinite alternate;
+    }
+
+    .leader-bar:nth-child(2) { height: 100%; animation-delay: 0.2s; }
+    .leader-bar:nth-child(1) { height: 70%;  animation-delay: 0.4s; }
+    .leader-bar:nth-child(3) { height: 55%;  animation-delay: 0.1s; }
+
+    @keyframes float {
+      from { transform: translateY(3px); }
+      to   { transform: translateY(-3px); }
+    }
+
+    /* ТАББАР */
+
+    .tabbar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 60px;
+      background: #ffffff;
+      box-shadow: 0 -1px 4px rgba(0, 0, 0, 0.08);
+      display: flex;
+      justify-content: center;
+      z-index: 5;
+    }
+
+    .tabbar-inner {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+    }
+
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: none;
+      font-size: 11px;
+      color: #8a8ea2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+
+    .tab-btn span.icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #f0f1f7;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .tab-btn.active {
+      color: #000;
+    }
+
+    .tab-btn.active span.icon {
+      background: #000;
+      color: #fff;
+    }
+
+    .tabbar.hide {
+      display: none;
+    }
+
+    /* КНОПКИ */
+
+    .btn-wrap {
+      margin: 0 16px 14px;
+    }
+
+    .btn-primary,
+    .btn-black {
+      width: 100%;
+      border-radius: 999px;
+      padding: 14px 18px;
+      font-size: 15px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: #ff8f9d;
+      color: #1a1414;
+    }
+
+    .btn-black {
+      background: #000;
+      color: #fff;
+    }
+
+    /* ЗАЛ ОЖИДАНИЯ */
+
+    .waiting-panel {
+      margin: 0 16px 14px;
+      border-radius: 18px;
+      background: #ffe1e5;
+      padding: 14px;
+    }
+
+    .waiting-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    .waiting-chip {
+      font-size: 13px;
+      background: #ff8f9d;
+      color: #000;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .waiting-sub {
+      font-size: 14px;
+    }
+
+    .waiting-period {
+      margin-top: 12px;
+      border-radius: 12px;
+      background: #ff4d4d;
+      color: #fff;
+      padding: 6px 10px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+
+}
+
+    .waiting-grid {
+      margin: 0 16px 16px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .waiting-card {
+      border-radius: 18px;
+      padding: 10px 10px;
+      font-size: 13px;
+      cursor: pointer;
+      color: #111;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .waiting-card::after {
+      content: "";
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.5);
+      right: -10px;
+      bottom: -10px;
+    }
+
+    .waiting-card.pink  { background: #ffd1dd; }
+    .waiting-card.orange{ background: #ffe1b7; }
+    .waiting-card.blue  { background: #d7ecff; }
+    .waiting-card.red   { background: #ff9b8a; }
+
+    .waiting-full {
+      margin: 0 16px 14px;
+      border-radius: 18px;
+      background: #ffe1e5;
+      padding: 12px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    /* ПРАВИЛА ЛИДЕРБОРДА */
+
+    .pink-panel {
+      background: #ffd7e0;
+      border-radius: 18px;
+      padding: 20px 16px;
+      margin: 0 16px 18px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pink-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .pink-sub {
+      font-size: 14px;
+    }
+
+    .pink-bars {
+      width: 70px;
+      height: 46px;
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .pink-bar {
+      flex: 1;
+      border-radius: 12px 12px 4px 4px;
+      background: linear-gradient(180deg, #c4f2ff, #ffa1c3);
+      animation: float 2.4s ease-in-out infinite alternate;
+    }
+
+    .steps {
+      margin: 0 16px 0;
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .step {
+      display: flex;
+      align-items: flex-start;
+      padding: 12px 12px 12px 14px;
+      background: #ffe1e5;
+      gap: 10px;
+    }
+
+    .step:nth-child(even) {
+      background: #ffd1d9;
+    }
+
+    .step-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: #ff8f9d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 600;
+      color: #1a1414;
+      flex-shrink: 0;
+    }
+
+    .step-text {
+      font-size: 14px;
+      line-height: 1.3;
+    }
+
+    /* ИТОГИ + ФЕЙЕРВЕРК */
+
+    .results-header {
+      position: relative;
+      margin: 12px 16px 8px;
+      border-radius: 20px;
+      padding: 18px 16px 18px;
+      background: radial-gradient(circle at 20% 0%, #ffffff 0, #ffe1f0 40%, #ffc0c0 85%);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .results-header h2 {
+      font-size: 20px;
+      margin-bottom: 4px;
+    }
+
+    .results-header p {
+      font-size: 14px;
+    }
+
+    .results-icon {
+      position: absolute;
+      right: 14px;
+      top: 14px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid #ff4d4d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: #ff4d4d;
+      background: rgba(255, 255, 255, 0.8);
+    }
+
+    .firework {
+      position: absolute;
+      width: 90px;
+      height: 90px;
+      pointer-events: none;
+    }
+
+    .firework .burst {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 6px;
+      height: 6px;
+      margin-left: -3px;
+      margin-top: -3px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow:
+        0 -18px 0 0 rgba(255, 255, 255, 0.95),
+        0 18px 0 0 rgba(255, 255, 255, 0.9),
+        18px 0 0 0 rgba(255, 255, 255, 0.9),
+        -18px 0 0 0 rgba(255, 255, 255, 0.9),
+        13px 13px 0 0 rgba(255, 255, 255, 0.8),
+        -13px 13px 0 0 rgba(255, 255, 255, 0.8),
+        13px -13px 0 0 rgba(255, 255, 255, 0.8),
+        -13px -13px 0 0 rgba(255, 255, 255, 0.8);
+      animation: firework-burst 1.6s ease-out infinite;
+    }
+
+    .firework.fw1 { top: -10px; left: 6px; }
+    .firework.fw2 { top: -18px; right: 20px; }
+
+.firework.fw3 { top: 20px; right: 70px; }
+
+    .firework.fw1 .burst { animation-delay: 0s; }
+    .firework.fw2 .burst { animation-delay: 0.4s; }
+    .firework.fw3 .burst { animation-delay: 0.8s; }
+
+    @keyframes firework-burst {
+      0%   { transform: scale(0.4); opacity: 0; }
+      30%  { transform: scale(1);   opacity: 1; }
+      70%  { transform: scale(1.2); opacity: 0.9; }
+      100% { transform: scale(1.6); opacity: 0; }
+    }
+
+    .results-title {
+      text-align: center;
+      font-size: 18px;
+      font-weight: 600;
+      margin: 8px 0 4px;
+    }
+
+    .results-winner {
+      text-align: center;
+      font-size: 16px;
+      margin-bottom: 16px;
+    }
+
+    .chart {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      margin: 18px 0 12px;
+      gap: 18px;
+      height: 190px;
+    }
+
+    .bar {
+      width: 70px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, #ff7f7f, #ff3d3d);
+      box-shadow: 0 6px 14px rgba(255, 77, 77, 0.45);
+      animation: float 2.4s ease-in-out infinite alternate;
+    }
+
+    .bar--small  { height: 120px; animation-delay: 0.2s; }
+    .bar--medium { height: 160px; animation-delay: 0.4s; }
+    .bar--big    { height: 190px; animation-delay: 0.1s; }
+
+    .table {
+      margin: 12px 16px 24px;
+      font-size: 14px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #eee;
+      background: #fff;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 8px;
+    }
+
+    .row-heading {
+      font-weight: 600;
+      background: #f8f8f8;
+    }
+
+    .row:nth-child(2) { background: #ffe0e7; }
+    .row:nth-child(3) { background: #fff1dc; }
+    .row:nth-child(4) { background: #dff0ff; }
+    .row:nth-child(5) { background: #f5f6fb; }
+    .row:nth-child(6) { background: #f0f1f7; }
+
+    /* ОВЕРЛЕЙ ПОБЕДИТЕЛЯ */
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 30;
+    }
+
+    .overlay.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .overlay-card {
+      width: 90%;
+      max-width: 340px;
+      background: radial-gradient(circle at 10% 0%, #ffffff 0, #ffe7f4 45%, #ffcfd4 90%);
+      border-radius: 24px;
+      padding: 18px 16px 20px;
+      position: relative;
+      overflow: hidden;
+      transform: translateY(14px) scale(0.96);
+      transition: transform 0.22s ease;
+    }
+
+    .overlay.visible .overlay-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .overlay-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(0, 0, 0, 0.7);
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .overlay-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .overlay-subtitle {
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    .overlay-fireworks {
+      position: absolute;
+      inset: -30px;
+      pointer-events: none;
+    }
+
+    .confetti {
+      position: absolute;
+      width: 2px;
+      height: 10px;
+      border-radius: 2px;
+      background: #ff4d4d;
+      animation: confetti-fall 1.6s linear infinite;
+    }
+
+    .confetti.c1 { left: 10%; animation-delay: 0s; }
+    .confetti.c2 { left: 30%; animation-delay: 0.3s; background:#ffd400;}
+    .confetti.c3 { left: 50%; animation-delay: 0.5s; background:#4da6ff;}
+    .confetti.c4 { left: 70%; animation-delay: 0.2s; background:#ff7fd8;}
+    .confetti.c5 { left: 85%; animation-delay: 0.6s; background:#7ddf7d;}
+
+    @keyframes confetti-fall {
+      0%   { top: -10px; opacity: 0; transform: translateX(0) rotate(0); }
+      20%  { opacity: 1; }
+      100% { top: 120%; opacity: 0; transform: translateX(10px) rotate(160deg); }
+    }
+
+    @media (max-width: 380px) {
+      .header,
+      .simple-header {
+
+padding-inline: 12px;
+      }
+      .content,
+      .waiting-panel,
+      .waiting-grid,
+      .waiting-full,
+      .pink-panel,
+      .steps,
+      .btn-wrap,
+      .results-header,
+      .table {
+        margin-inline: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ЭКРАН 1: ГЛАВНЫЙ -->
+  <section class="screen active" id="screen-main" data-tab="true">
+    <div class="header">
+      <div class="header-chip">МГУ • Альфа</div>
+    </div>
+    <div class="content">
+      <div class="card">
+        <div class="card-row">
+          <div class="avatar">DM</div>
+          <div class="header-title">Дмитрий</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-row">
+          <div>
+            <div class="card-label">Счёт Альфа-карты</div>
+            <div class="card-value">60 000,00 ₽</div>
+            <div class="card-tag">Получайте кешбэк за оплату с Alfa Pay</div>
+          </div>
+          <div style="width:60px;height:40px;border-radius:12px;background:#ff4d4d;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;">
+            A 0504
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-row">
+          <div>
+            <div class="card-label">Кредит</div>
+            <div class="card-value">320 000,00 ₽</div>
+            <div class="card-tag">Платёж 27 декабря 39 000,00 ₽</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-cta">
+          <span>Оформите ипотеку в один клик до конца декабря за 4,5% годовых</span>
+          <span style="font-weight:600;">×</span>
+        </div>
+      </div>
+
+      <div class="search-row">
+        <div class="search-box">
+          <div class="search-icon"></div>
+          <span>Поиск по приложению</span>
+        </div>
+      </div>
+
+      <div class="h-scroll">
+        <div class="h-card h-card-red">
+          <div>Новый полис — билет на море</div>
+          <div class="h-card-text">Страховка путешественника с кешбэком.</div>
+        </div>
+        <div class="h-card h-card-blue">
+          <div>Как не платить проценты по кредитке</div>
+          <div class="h-card-text">Советы по льготному периоду.</div>
+        </div>
+      </div>
+
+      <div class="section-title">Альфа-Выгодно</div>
+      <div class="card">
+        <div class="card-label">Кэшбэк и сервисы</div>
+        <div style="font-size:13px;color:#6f7488;">Зарабатывайте на покупках</div>
+      </div>
+
+      <div class="leader-card" id="card-leader-main">
+        <div>
+          <div class="leader-card-main">Лидерборд</div>
+          <div class="leader-card-sub">Соревнуйся с друзьями</div>
+        </div>
+        <div class="leader-graphic">
+          <div class="leader-bar"></div>
+          <div class="leader-bar"></div>
+          <div class="leader-bar"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ЭКРАН 2: ВЫГОДА -->
+  <section class="screen" id="screen-benefits" data-tab="true">
+    <div class="header header-center">
+      <div class="header-title">Выгода</div>
+    </div>
+    <div class="content">
+      <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+        <div style="padding:6px 10px;border-radius:999px;background:#000;color:#fff;font-size:12px;">Всё</div>
+        <div style="padding:6px 10px;border-radius:999px;background:#fff;font-size:12px;">Предложения</div>
+        <div style="padding:6px 10px;border-radius:999px;background:#fff;font-size:12px;">Кэшбэк и сервисы</div>
+        <div style="padding:6px 10px;border-radius:999px;background:#fff;font-size:12px;">Деньги всегда</div>
+      </div>
+
+      <div class="h-scroll">
+        <div class="h-card h-card-blue">
+          <div>Деньги на любые цели</div>
+          <div class="h-card-text">Заявка онлайн до 30 млн ₽ на 15 лет.</div>
+        </div>
+        <div class="h-card h-card-red">
+          <div>Кредитные каникулы</div>
+          <div class="h-card-text">Льготный период до 60 дней.</div>
+        </div>
+      </div>
+
+<div class="card">
+        <div class="card-label">Баланс</div>
+        <div class="card-value">320,00 ₽</div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:14px;margin-bottom:4px;">Начислим 27 декабря <b>525 ₽</b></div>
+        <div class="card-tag">Кэшбэк от банка, доходы от накоплений и рекомендаций — в разделе «Моя выгода»</div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <div class="leader-card" id="card-leader-benefits">
+          <div>
+            <div class="leader-card-main">Лидерборд</div>
+            <div class="leader-card-sub">Соревнуйся с друзьями</div>
+          </div>
+          <div class="leader-graphic">
+            <div class="leader-bar"></div>
+            <div class="leader-bar"></div>
+            <div class="leader-bar"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ЭКРАН 3: ЗАЛ ОЖИДАНИЯ -->
+  <section class="screen no-tabbar" id="screen-waiting" data-tab="false">
+    <div class="simple-header">
+      <button class="back-btn" data-go="screen-benefits">&lt;</button>
+      <div class="simple-title">Зал ожидания</div>
+    </div>
+
+    <div class="waiting-panel">
+      <div class="waiting-top">
+        <div class="waiting-chip">Раунд 1</div>
+        <div>3 / 10</div>
+      </div>
+      <div class="waiting-sub">
+        К раунду присоединились 3 из 10 приглашённых участников.
+      </div>
+      <div class="waiting-period">
+        <span>Период</span>
+        <span>1 месяц</span>
+      </div>
+    </div>
+
+    <div class="waiting-grid">
+      <div class="waiting-card pink" data-go="screen-leader-info">
+        Правила лидерборда
+      </div>
+      <div class="waiting-card blue" data-go="screen-results">
+        Итоги месяца
+      </div>
+      <div class="waiting-card orange">
+        Категории кешбэка
+      </div>
+      <div class="waiting-card red">
+        Кэшбэк от партнёров
+      </div>
+    </div>
+
+    <div class="waiting-full">
+      Смотреть предыдущих победителей
+    </div>
+
+    <div class="waiting-full" style="margin-bottom:24px;">
+      Итоги месяца появятся здесь
+    </div>
+  </section>
+
+  <!-- ЭКРАН 4: ПРАВИЛА ЛИДЕРБОРДА -->
+  <section class="screen no-tabbar" id="screen-leader-info" data-tab="false">
+    <div class="simple-header">
+      <button class="back-btn" data-go="screen-waiting">&lt;</button>
+      <div class="simple-title">Мой экран</div>
+    </div>
+
+    <div class="pink-panel">
+      <div>
+        <div class="pink-title">Лидерборд</div>
+        <div class="pink-sub">Соревнуйся с друзьями</div>
+      </div>
+      <div class="pink-bars">
+        <div class="pink-bar"></div>
+        <div class="pink-bar"></div>
+        <div class="pink-bar"></div>
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-icon">1</div>
+        <div class="step-text">
+          Скопируйте ссылку на лидерборд и поделитесь ею с друзьями.
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-icon">2</div>
+        <div class="step-text">
+          Все участники должны перейти по ссылке и принять участие.
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-icon">3</div>
+        <div class="step-text">
+          Оплачивайте покупки картой Альфа-Банка и копите кешбэк.
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-icon">4</div>
+        <div class="step-text">
+          Лидерборд обновляется каждый месяц. Игрок на первом месте может забрать кешбэк у любого участника.
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-wrap">
+      <button class="btn-primary" id="btn-share-link">
+        Поделиться ссылкой
+      </button>
+    </div>
+
+    <div class="btn-wrap" style="margin-bottom:24px;">
+      <button class="btn-black" data-go="screen-results">
+        Смотреть итоги месяца
+      </button>
+    </div>
+  </section>
+
+  <!-- ЭКРАН 5: ИТОГИ МЕСЯЦА -->
+  <section class="screen no-tabbar" id="screen-results" data-tab="false">
+    <div class="simple-header">
+
+<button class="back-btn" data-go="screen-waiting">&lt;</button>
+      <div class="simple-title">Итоги месяца</div>
+    </div>
+
+    <!-- Блок с Анастасией + иконка Лидерборда + фейерверки -->
+    <div class="results-header" id="results-highlight">
+      <h2>Анастасия, поздравляем!</h2>
+      <p>Вы заняли 1 место в лидерборде среди друзей.</p>
+
+      <div class="results-icon">LB</div>
+
+      <div class="firework fw1">
+        <div class="burst"></div>
+      </div>
+      <div class="firework fw2">
+        <div class="burst"></div>
+      </div>
+      <div class="firework fw3">
+        <div class="burst"></div>
+      </div>
+    </div>
+
+    <div class="results-title">Результаты месяца</div>
+    <div class="results-winner">Топ-участники по кешбэку</div>
+
+    <div class="chart">
+      <div class="bar bar--medium"></div>
+      <div class="bar bar--big"></div>
+      <div class="bar bar--small"></div>
+    </div>
+
+    <div class="table">
+      <div class="row row-heading">
+        <span>Место</span>
+        <span>Участник</span>
+        <span>Баллы</span>
+      </div>
+      <div class="row">
+        <span>1</span>
+        <span>Анастасия М.</span>
+        <span>2500</span>
+      </div>
+      <div class="row">
+        <span>2</span>
+        <span>Алисия К.</span>
+        <span>2462</span>
+      </div>
+      <div class="row">
+        <span>3</span>
+        <span>Амир Н.</span>
+        <span>2130</span>
+      </div>
+      <div class="row">
+        <span>4</span>
+        <span>Таисия К.</span>
+        <span>1936</span>
+      </div>
+      <div class="row">
+        <span>5</span>
+        <span>Дарья М.</span>
+        <span>563</span>
+      </div>
+    </div>
+
+    <div class="btn-wrap" style="margin-bottom:24px;">
+      <button class="btn-black" id="btn-share-results">
+        Поделиться результатами
+      </button>
+    </div>
+  </section>
+
+  <!-- ТАББАР -->
+  <nav class="tabbar" id="tabbar">
+    <div class="tabbar-inner">
+      <button class="tab-btn active" data-nav-target="screen-main">
+        <span class="icon">H</span>
+        Главный
+      </button>
+      <button class="tab-btn" data-nav-target="screen-benefits">
+        <span class="icon">V</span>
+        Выгода
+      </button>
+    </div>
+  </nav>
+
+  <!-- ОВЕРЛЕЙ ПОБЕДИТЕЛЯ (всплывающее окно) -->
+  <div class="overlay" id="winner-overlay">
+    <div class="overlay-card">
+      <button class="overlay-close" id="overlay-close">×</button>
+
+      <div class="overlay-title">Анастасия — 1 место</div>
+      <div class="overlay-subtitle">
+        Вы заняли 1 место в этом месяце. Ваш кешбэк — 2500 единиц.
+      </div>
+      <div style="font-size:13px;color:#4a4f63;">
+        Вы обогнали друзей по сумме кешбэка за период.
+      </div>
+
+      <div class="overlay-fireworks">
+        <div class="confetti c1"></div>
+        <div class="confetti c2"></div>
+        <div class="confetti c3"></div>
+        <div class="confetti c4"></div>
+        <div class="confetti c5"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const screens = document.querySelectorAll(".screen");
+  const tabbar = document.getElementById("tabbar");
+  const overlay = document.getElementById("winner-overlay");
+  const overlayClose = document.getElementById("overlay-close");
+  const resultsHighlight = document.getElementById("results-highlight");
+
+  function showScreen(id) {
+    screens.forEach((scr) => {
+      const isActive = scr.id === id;
+      scr.classList.toggle("active", isActive);
+    });
+
+    const active = document.getElementById(id);
+    const withTab = active.dataset.tab === "true";
+    tabbar.classList.toggle("hide", !withTab);
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.navTarget === id);
+    });
+  }
+
+  // таббар
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      showScreen(btn.dataset.navTarget);
+    });
+  });
+
+  // переход в лидерборд с главного и со "Выгоды"
+  document.getElementById("card-leader-main")
+    .addEventListener("click", () => showScreen("screen-leader-info"));
+
+document.getElementById("card-leader-benefits")
+    .addEventListener("click", () => showScreen("screen-waiting"));
+
+  // кнопки/блоки с data-go (назад и переходы)
+  document.querySelectorAll("[data-go]").forEach((el) => {
+    el.addEventListener("click", () => {
+      const target = el.dataset.go;
+      showScreen(target);
+    });
+  });
+
+  // шаринг
+  function shareText(text) {
+    if (navigator.share) {
+      navigator.share({ title: "Лидерборд", text }).catch(() => {});
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(text)
+        .then(() => alert("Текст скопирован в буфер обмена"))
+        .catch(() => alert("Скопируйте текст вручную:\n" + text));
+    } else {
+      alert("Скопируйте текст вручную:\n" + text);
+    }
+  }
+
+  document.getElementById("btn-share-link")
+    .addEventListener("click", () => {
+      const link = window.location.href;
+      shareText("Присоединяйтесь к моему лидерборду: " + link);
+    });
+
+  document.getElementById("btn-share-results")
+    .addEventListener("click", () => {
+      const link = window.location.href;
+      const text =
+        "Итоги месяца: 1 место — Анастасия М. (2500), 2 место — Алисия К. (2462), 3 место — Амир Н. (2130), 4 место — Таисия К. (1936), 5 место — Дарья М. (563). Лидерборд: " +
+        link;
+      shareText(text);
+    });
+
+  // оверлей победителя — по клику на блок с Анастасией
+  resultsHighlight.addEventListener("click", () => {
+    overlay.classList.add("visible");
+  });
+
+  overlayClose.addEventListener("click", () => {
+    overlay.classList.remove("visible");
+  });
+
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay) {
+      overlay.classList.remove("visible");
+    }
+  });
+</script>
+</body>
+</html>
+
